@@ -28,3 +28,14 @@ logs/
 .env
 .env.*
 !.env.example
+
+# Docker environment secrets
+.env
+.env.*
+!.env.example
+
+# Local secret files
+*.pem
+*.key
+*.p12
+*.jks

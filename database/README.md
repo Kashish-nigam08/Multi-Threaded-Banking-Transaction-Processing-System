@@ -114,3 +114,83 @@ mvn clean test
 ```
 
 Swagger documentation is publicly accessible for local development and academic demonstrations. Production deployments should restrict or disable documentation access.
+
+## Docker Deployment
+
+The Banking Transaction Processing System supports containerized local deployment using Docker and Docker Compose.
+
+### Container Architecture
+
+- **Application:** Spring Boot with Java 25.
+- **Database:** MySQL 8.4.
+- **Networking:** Dedicated Docker bridge network.
+- **Storage:** Persistent MySQL named volume.
+- **Configuration:** Environment variables and Docker-specific Spring profile.
+- **Security:** Non-root application container, JWT authentication and role-based authorization.
+
+### Prerequisites
+
+- Docker Desktop
+- Java 25
+- Maven
+- Docker Compose
+
+### Build and Run
+
+1. Copy `.env.example` to `.env` if a local environment file does not already exist.
+2. Configure database credentials, JWT secret and administrator credentials.
+3. Build the application JAR:
+
+   ```bash
+   mvn clean package -DskipTests
+   ```
+
+4. Build the Docker image:
+
+   ```bash
+   docker compose build app
+   ```
+
+5. Start the containers:
+
+   ```bash
+   docker compose up -d
+   ```
+
+6. Check container status:
+
+   ```bash
+   docker compose ps
+   ```
+
+### Access the Application
+
+- Application: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI documentation: http://localhost:8080/v3/api-docs
+
+### View Application Logs
+
+```bash
+docker compose logs -f app
+```
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+The MySQL named volume preserves database records across container restarts and recreation.
+
+### Security Considerations
+
+- Environment secrets must never be committed to GitHub.
+- MySQL is accessible through the internal Docker network.
+- Administrator provisioning should be disabled after initial setup.
+- The application port is bound to localhost.
+- This configuration is intended for local development and demonstration, not production deployment.
+
+### Build Limitation
+
+The current Dockerfile uses a locally built executable JAR because Maven dependency downloads inside Docker encountered SSL connectivity errors. Rebuild the JAR and Docker image after modifying application source code.
