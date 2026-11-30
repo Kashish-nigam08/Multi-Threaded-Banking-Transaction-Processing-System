@@ -1,6 +1,8 @@
 
 package banking_system.controller;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import banking_system.dto.TransactionSummaryResponse;
 import banking_system.service.ReportService;
 import banking_system.dto.AccountReportResponse;
@@ -15,6 +17,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/reports")
+@Tag(
+    name = "04. Financial Reports",
+    description = "Administrative financial reporting and banking analytics"
+)
+@SecurityRequirement(name = "bearerAuth")
 public class ReportController {
 
     private final ReportService reportService;
@@ -22,7 +29,7 @@ public class ReportController {
     public ReportController(ReportService reportService) {
         this.reportService = reportService;
     }
-
+    @Operation(summary = "Transaction summary")
     @GetMapping("/summary")
     public ResponseEntity<List<TransactionSummaryResponse>>
             getTransactionSummary() {
@@ -31,7 +38,7 @@ public class ReportController {
                 reportService.getTransactionSummary()
         );
     }
-
+@Operation(summary = "Daily transaction report")
 @GetMapping("/daily")
 public ResponseEntity<List<DailyTransactionResponse>>
         getDailyTransactions(
@@ -50,7 +57,7 @@ public ResponseEntity<List<DailyTransactionResponse>>
             )
     );
 }
-
+@Operation(summary = "Account financial report")
 @GetMapping("/account/{accountId}")
 public ResponseEntity<AccountReportResponse> getAccountReport(
         @PathVariable Long accountId) {
@@ -59,7 +66,7 @@ public ResponseEntity<AccountReportResponse> getAccountReport(
             reportService.getAccountReport(accountId)
     );
 }
-
+@Operation(summary = "Failed transaction report")
 @GetMapping("/failed")
 public ResponseEntity<List<FailedTransactionReportResponse>>
         getFailedTransactionReport() {
@@ -68,7 +75,7 @@ public ResponseEntity<List<FailedTransactionReportResponse>>
             reportService.getFailedTransactionReport()
     );
 }
-
+@Operation(summary = "Banking system overview")
 @GetMapping("/overview")
 public ResponseEntity<BankingOverviewResponse>
         getBankingOverview() {

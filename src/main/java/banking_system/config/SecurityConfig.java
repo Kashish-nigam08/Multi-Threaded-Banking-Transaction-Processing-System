@@ -101,7 +101,12 @@ public class SecurityConfig {
         // Administrator reporting
         .requestMatchers("/api/reports/**")
         .hasRole("ADMIN")
-
+        .requestMatchers(
+        "/v3/api-docs",
+        "/v3/api-docs/**",
+        "/swagger-ui.html",
+        "/swagger-ui/**"
+        ).permitAll()
         // Deny all unspecified endpoints
         .anyRequest().denyAll()
 )

@@ -65,3 +65,52 @@ The repair_test_account_foreign_key.sql script
 is a one-time repair for existing test databases
 with a missing accounts-to-customers foreign key.
 It is not required for fresh installations.
+
+## Interactive API Documentation
+
+The Banking Transaction Processing System integrates Swagger UI and OpenAPI 3 for interactive REST API documentation.
+
+### Access Swagger
+
+Start the Spring Boot application and open:
+
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- OpenAPI specification: http://localhost:8080/v3/api-docs
+
+### API Categories
+
+| Category | Endpoints |
+|---|---:|
+| Authentication | 2 |
+| Account Management | 4 |
+| Banking Transactions | 4 |
+| Financial Reports | 5 |
+| Total | 15 |
+
+### JWT Authentication in Swagger
+
+1. Execute POST /api/auth/login using valid credentials.
+2. Copy the JWT from the response.
+3. Click the Authorize button.
+4. Enter the JWT without the Bearer prefix.
+5. Execute protected banking endpoints.
+
+Role-based authorization and account ownership restrictions apply to all protected endpoints.
+
+### Automated Testing
+
+| Test Category | Tests |
+|---|---:|
+| Core banking, concurrency, reporting and financial integrity | 29 |
+| Authentication | 8 |
+| HTTP security integration | 13 |
+| OpenAPI integration | 4 |
+| Total | 54 |
+
+Run the complete test suite using:
+
+```bash
+mvn clean test
+```
+
+Swagger documentation is publicly accessible for local development and academic demonstrations. Production deployments should restrict or disable documentation access.

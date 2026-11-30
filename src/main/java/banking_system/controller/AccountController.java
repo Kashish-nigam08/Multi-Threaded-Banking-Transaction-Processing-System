@@ -8,9 +8,12 @@ import banking_system.dto.CustomerAccountRequest;
 import banking_system.service.BankingService;
 import banking_system.service.CustomerAccountService;
 import banking_system.security.AccountAuthorizationService;
-
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
-
+import io.swagger.v3.oas.annotations.tags.Tag;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
@@ -20,6 +23,11 @@ import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/accounts")
+@Tag(
+    name = "02. Account Management",
+    description = "Bank account creation, balance enquiry and status management"
+)
+@SecurityRequirement(name = "bearerAuth")
 public class AccountController {
 
     private final BankingService bankingService;
@@ -41,6 +49,10 @@ public class AccountController {
     }
 
     // Administrator account creation
+    @Operation(
+    summary = "Create a bank account",
+    description = "Creates a bank account. Requires ADMIN role."
+        )
     @PostMapping
     public ResponseEntity<?> createAccount(
             @Valid @RequestBody AccountRequest request
@@ -58,6 +70,17 @@ public class AccountController {
     }
 
     // Customer account creation
+    @ApiResponses({
+    @ApiResponse(responseCode = "201", description = "Account created successfully"),
+    @ApiResponse(responseCode = "400", description = "Invalid account details"),
+    @ApiResponse(responseCode = "401", description = "Authentication required"),
+    @ApiResponse(responseCode = "403", description = "Customer role required"),
+    @ApiResponse(responseCode = "409", description = "Account number already exists")
+})
+    @Operation(
+    summary = "Create own bank account",
+    description = "Creates an account for the authenticated customer."
+        )
     @PostMapping("/me")
     public ResponseEntity<?> createCustomerAccount(
             @Valid @RequestBody CustomerAccountRequest request
@@ -75,6 +98,10 @@ public class AccountController {
     }
 
     // Account balance with ownership validation
+    @Operation(
+    summary = "Get account balance",
+    description = "Customers can view their own balance. Administrators can view any account."
+)
     @GetMapping("/{accountId}/balance")
     public ResponseEntity<?> getBalance(
             @PathVariable Long accountId
@@ -93,6 +120,10 @@ public class AccountController {
     }
 
     // Administrator-only account status update
+    @Operation(
+    summary = "Update account status",
+    description = "Activates or deactivates an account. Requires ADMIN role."
+        )
     @PatchMapping("/{accountId}/status")
     public ResponseEntity<?> updateAccountStatus(
             @PathVariable Long accountId,
