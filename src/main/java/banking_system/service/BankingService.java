@@ -10,8 +10,10 @@ import banking_system.exception.InsufficientBalanceException;
 import banking_system.exception.TransactionReservationConflictException;
 import banking_system.repository.AccountRepository;
 import org.springframework.stereotype.Service;
+import banking_system.exception.DuplicateAccountException;
+import banking_system.exception.DuplicateUserException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.transaction.annotation.Transactional;
-import banking_system.exception.TransactionReservationConflictException;
 import java.math.BigDecimal;
 import banking_system.dto.TransactionHistoryResponse;
 import banking_system.dto.PaginatedTransactionResponse;
@@ -35,19 +37,28 @@ public class BankingService {
     }
 
     @Transactional
-    public Long createAccount(AccountRequest request) {
+public Long createAccount(AccountRequest request) {
 
-        Long customerId = repository.createCustomer(
+    Long customerId;
+
+    try {
+        customerId = repository.createCustomer(
                 request.getFullName(),
                 request.getEmail()
         );
+    } catch (DuplicateKeyException ex) {
+        throw new DuplicateUserException();
+    }
 
+    try {
         return repository.createAccount(
                 request.getAccountNumber(),
                 customerId
         );
+    } catch (DuplicateKeyException ex) {
+        throw new DuplicateAccountException();
     }
-
+}
     public BigDecimal getBalance(Long accountId) {
 
         if (!repository.accountExists(accountId)) {
@@ -133,12 +144,32 @@ public class BankingService {
     }
 
     private void validateAmount(BigDecimal amount) {
-        if (amount == null ||
-                amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "Amount must be greater than zero");
-        }
+
+    if (amount == null ||
+            amount.compareTo(BigDecimal.ZERO) <= 0) {
+
+        throw new IllegalArgumentException(
+                "Amount must be greater than zero"
+        );
     }
+
+    if (amount.stripTrailingZeros().scale() > 2) {
+
+        throw new IllegalArgumentException(
+                "Amount must not contain more than two decimal places"
+        );
+    }
+
+    BigDecimal maximumAmount =
+            new BigDecimal("9999999999999.99");
+
+    if (amount.compareTo(maximumAmount) > 0) {
+
+        throw new IllegalArgumentException(
+                "Amount exceeds the supported transaction limit"
+        );
+    }
+}
 
     private void validateUuid(String transactionUuid) {
         if (transactionUuid == null ||

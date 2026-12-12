@@ -8,8 +8,8 @@ The system demonstrates reliable financial transaction processing, concurrency c
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Backend-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
-![Tests](https://img.shields.io/badge/Tests-54%20Passed-brightgreen)
-![API](https://img.shields.io/badge/API-16%20Operations-purple)
+![Tests](https://img.shields.io/badge/Tests-60%20Passed-brightgreen)
+![API](https://img.shields.io/badge/API-15%20Operations-purple)
 
 ## Project Highlights
 
@@ -19,8 +19,8 @@ The system demonstrates reliable financial transaction processing, concurrency c
 | Peak measured throughput | 643.91 transactions/sec |
 | Maximum benchmark concurrency | 20 workers |
 | Throughput improvement | 5.49x |
-| Automated regression tests | 54 passed |
-| Documented API operations | 16 |
+| Automated regression tests | 60 passed |
+| Documented API operations | 15 |
 | Core database tables | 7 |
 | Benchmark financial consistency | All checks passed |
 
@@ -493,8 +493,8 @@ with 54 passing automated tests.
 
 | Metric | Result |
 |---|---|
-| Total tests | 54 |
-| Passed | 54 |
+| Total tests | 60 |
+| Passed | 60 |
 | Failures | 0 |
 | Errors | 0 |
 
@@ -589,7 +589,38 @@ and local development, not real-world banking.
 - Benchmarking measures service-layer performance.
 - Docker image creation requires a locally packaged JAR.
 
-## 16. Future Enhancements
+## 16. Final Security Hardening
+
+The final release includes:
+
+- Duplicate account and customer conflict handling.
+- Monetary precision and transaction amount validation.
+- JWT expiration configuration validation.
+- Expired JWT rejection.
+- Tampered JWT rejection.
+- Disabled user access prevention.
+- Unauthorized funded account transfer prevention.
+- Removal of unnecessary development endpoints.
+
+## 17. Financial Reconciliation
+
+The reconciliation view compares stored account balances
+with successful financial ledger entries.
+
+Controlled benchmark workloads passed financial
+consistency validation.
+
+Three historical development accounts contain unresolved
+balance discrepancies totaling 30000.00.
+
+These records have been preserved without artificial
+transactions or manual balance modifications.
+
+See [Financial Reconciliation](docs/architecture/financial-reconciliation.md)
+for the investigation and documented limitations.
+
+
+## 18. Future Enhancements
 
 - Verified payment gateway integration
 - Multi-factor authentication
@@ -604,7 +635,7 @@ and local development, not real-world banking.
 - Automated database migration management
 - Production deployment hardening
 
-## 17. Documentation
+## 19. Documentation
 
 | Document | Link |
 |---|---|

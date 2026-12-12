@@ -33,7 +33,11 @@ public class JwtService {
         this.signingKey = Keys.hmacShaKeyFor(
                 Decoders.BASE64.decode(secret)
         );
-
+        if (expirationMs <= 0) {
+    throw new IllegalStateException(
+            "JWT expiration must be greater than zero"
+    );
+}
         this.expirationMs = expirationMs;
     }
 

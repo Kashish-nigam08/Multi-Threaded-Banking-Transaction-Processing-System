@@ -27,6 +27,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import org.springframework.beans.factory.annotation.Value;
+import java.util.Base64;
+import java.util.Date;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -60,6 +66,9 @@ class SecurityIntegrationTest {
     private String tokenA;
     private String tokenB;
     private String adminToken;
+
+    @Value("${banking.jwt.secret}")
+        private String jwtSecret;
 
     @BeforeEach
     void setup() {
@@ -320,7 +329,151 @@ class SecurityIntegrationTest {
 
         assertEquals("INACTIVE", status);
     }
+    @Test
+void expiredTokenReturns401() throws Exception {
 
+    long now = System.currentTimeMillis();
+
+    String expiredToken = Jwts.builder()
+            .subject(jwtService.extractUsername(tokenA))
+            .issuer("banking-system")
+            .issuedAt(new Date(now - 120000))
+            .expiration(new Date(now - 60000))
+            .signWith(
+                    Keys.hmacShaKeyFor(
+                            Base64.getDecoder().decode(jwtSecret)
+                    ),
+                    Jwts.SIG.HS256
+            )
+            .compact();
+
+    mockMvc.perform(
+            get("/api/accounts/{id}/balance", accountA)
+                    .header(
+                            "Authorization",
+                            "Bearer " + expiredToken
+                    )
+    ).andExpect(status().isUnauthorized());
+}
+@Test
+void tamperedTokenReturns401() throws Exception {
+
+    String[] parts = tokenA.split("\\.");
+
+    char original = parts[2].charAt(0);
+
+    char replacement = original == 'A' ? 'B' : 'A';
+
+    parts[2] = replacement + parts[2].substring(1);
+
+    String tamperedToken = String.join(".", parts);
+
+    mockMvc.perform(
+            get("/api/accounts/{id}/balance", accountA)
+                    .header(
+                            "Authorization",
+                            "Bearer " + tamperedToken
+                    )
+    ).andExpect(status().isUnauthorized());
+}
+@Test
+void disabledUserTokenReturns401() throws Exception {
+
+    String username =
+            jwtService.extractUsername(tokenA);
+
+    jdbcTemplate.update(
+            "UPDATE users SET enabled = false WHERE username = ?",
+            username
+    );
+
+    mockMvc.perform(
+            get("/api/accounts/{id}/balance", accountA)
+                    .header(
+                            "Authorization",
+                            "Bearer " + tokenA
+                    )
+    ).andExpect(status().isUnauthorized());
+}
+@Test
+void unauthorizedTransferCannotMoveAvailableFunds()
+        throws Exception {
+
+    String fundingUuid = UUID.randomUUID().toString();
+
+    String depositBody = """
+            {
+                "accountId": %d,
+                "amount": 1000.00,
+                "transactionUuid": "%s"
+            }
+            """.formatted(accountA, fundingUuid);
+
+    mockMvc.perform(
+            post("/api/transactions/deposit")
+                    .header("Authorization", "Bearer " + tokenA)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(depositBody)
+    ).andExpect(status().isOk());
+
+    String unauthorizedUuid =
+            UUID.randomUUID().toString();
+
+    String transferBody = """
+            {
+                "senderAccountId": %d,
+                "receiverAccountId": %d,
+                "amount": 500.00,
+                "transactionUuid": "%s"
+            }
+            """.formatted(
+                    accountA,
+                    accountB,
+                    unauthorizedUuid
+            );
+
+    mockMvc.perform(
+            post("/api/transactions/transfer")
+                    .header("Authorization", "Bearer " + tokenB)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(transferBody)
+    ).andExpect(status().isForbidden());
+
+    java.math.BigDecimal senderBalance =
+            accountRepository.getBalance(accountA);
+
+    assertEquals(
+            0,
+            new java.math.BigDecimal("1000.00")
+                    .compareTo(senderBalance)
+    );
+
+    assertZeroBalance(accountB);
+
+    Long reservationCount = jdbcTemplate.queryForObject(
+            """
+            SELECT COUNT(*)
+            FROM transaction_requests
+            WHERE transaction_uuid = ?
+            """,
+            Long.class,
+            unauthorizedUuid
+    );
+
+    assertEquals(0L, reservationCount.longValue());
+
+    Long ledgerCount = jdbcTemplate.queryForObject(
+            """
+            SELECT COUNT(*)
+            FROM banking_transactions
+            WHERE operation_uuid = ?
+            """,
+            Long.class,
+            unauthorizedUuid
+    );
+
+    assertEquals(0L, ledgerCount.longValue());
+}
     private void assertZeroBalance(Long accountId) {
 
         java.math.BigDecimal balance =
@@ -333,4 +486,76 @@ class SecurityIntegrationTest {
         assertNotNull(balance);
         assertEquals(0, balance.signum());
     }
+    @Test
+void invalidMonetaryAmountsAreRejected() throws Exception {
+
+    String[] invalidAmounts = {
+            "0",
+            "-100",
+            "100.123",
+            "0.001",
+            "10000000000000.00"
+    };
+
+    for (String amount : invalidAmounts) {
+
+        String uuid = UUID.randomUUID().toString();
+
+        String body = """
+                {
+                    "accountId": %d,
+                    "amount": %s,
+                    "transactionUuid": "%s"
+                }
+                """.formatted(accountA, amount, uuid);
+
+        mockMvc.perform(
+                post("/api/transactions/deposit")
+                        .header("Authorization", "Bearer " + tokenA)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body)
+        ).andExpect(status().isBadRequest());
+
+        assertZeroBalance(accountA);
+
+        Long count = jdbcTemplate.queryForObject(
+                """
+                SELECT COUNT(*)
+                FROM transaction_requests
+                WHERE transaction_uuid = ?
+                """,
+                Long.class,
+                uuid
+        );
+
+        assertEquals(0L, count.longValue());
+    }
+}
+@Test
+void duplicateAdminAccountNumberReturns409()
+        throws Exception {
+
+    String accountNumber = jdbcTemplate.queryForObject(
+            "SELECT account_number FROM accounts WHERE account_id = ?",
+            String.class,
+            accountA
+    );
+
+    String email = UUID.randomUUID() + "@example.com";
+
+    String body = """
+            {
+                "fullName": "Duplicate Account Test",
+                "email": "%s",
+                "accountNumber": "%s"
+            }
+            """.formatted(email, accountNumber);
+
+    mockMvc.perform(
+            post("/api/accounts")
+                    .header("Authorization", "Bearer " + adminToken)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body)
+    ).andExpect(status().isConflict());
+}
 }

@@ -1,4 +1,6 @@
 # REST API Reference
+The application exposes 15 core banking REST API operations.
+The auxiliary development endpoint was removed during final security hardening.
 
 ## 1. Base URL
 
@@ -202,11 +204,3 @@ external payment transactions.
 
 Swagger provides interactive request and response schemas.
 Production deployment requires additional security controls.
-
-## 14. Auxiliary Endpoint
-
-The OpenAPI specification documents an additional
-/api/hello endpoint.
-
-The application exposes 16 documented API operations:
-15 core banking operations and one auxiliary endpoint.
