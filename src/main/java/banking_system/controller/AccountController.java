@@ -17,7 +17,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
-
+import banking_system.dto.AccountSummaryResponse;
+import java.util.List;
 import java.util.Map;
 import java.math.BigDecimal;
 
@@ -143,4 +144,30 @@ public class AccountController {
                 "status", request.getStatus()
         ));
     }
+    @Operation(
+        summary = "List own bank accounts",
+        description = "Returns accounts belonging to the authenticated customer."
+)
+@GetMapping("/me")
+public ResponseEntity<List<AccountSummaryResponse>>
+        getMyAccounts() {
+
+    return ResponseEntity.ok(
+            customerAccountService.getMyAccounts()
+    );
+}
+@Operation(
+        summary = "List all bank accounts",
+        description = "Returns all bank accounts. Requires ADMIN role."
+)
+@GetMapping
+public ResponseEntity<List<AccountSummaryResponse>>
+        getAllAccounts() {
+
+    accountAuthorizationService.requireAdmin();
+
+    return ResponseEntity.ok(
+            bankingService.getAllAccounts()
+    );
+}
 }

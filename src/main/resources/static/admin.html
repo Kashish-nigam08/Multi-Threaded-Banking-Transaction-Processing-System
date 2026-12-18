@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | BankFlow</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/api.js" defer></script>
+    <script src="/js/admin.js" defer></script>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">B</span>
+            BankFlow
+        </a>
+
+        <nav class="sidebar-nav">
+
+            <div class="sidebar-label">ADMINISTRATION</div>
+
+            <a href="#overview" class="active">
+                ▦ &nbsp; Overview
+            </a>
+
+            <a href="#accountManagement">
+                ▣ &nbsp; Manage accounts
+            </a>
+
+            <a href="#analytics">
+                ▥ &nbsp; Financial analytics
+            </a>
+
+            <a href="#dailyReports">
+                ≡ &nbsp; Daily reports
+            </a>
+
+            <a href="#failedReports">
+                ! &nbsp; Failed transactions
+            </a>
+
+            <div class="sidebar-label">SESSION</div>
+
+            <button id="logoutButton" type="button">
+                ↪ &nbsp; Sign out
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            BankFlow Administration<br>
+            Authorized personnel only
+        </div>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <h2>Administrator Dashboard</h2>
+
+            <span id="profileName" class="profile-badge">
+                Administrator
+            </span>
+
+        </header>
+
+        <div class="dashboard-content">
+
+            <section id="overview"
+                     class="dashboard-welcome">
+
+                <h1>Banking overview</h1>
+
+                <p>
+                    Monitor financial operations and
+                    manage customer accounts.
+                </p>
+
+            </section>
+
+            <div id="adminMessage"
+                 class="alert hidden"
+                 role="alert"></div>
+
+            <section class="stats-grid admin-stats">
+
+                <article class="stat-card highlight">
+                    <span>Total bank balance</span>
+                    <h2 id="totalBalance">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Total customers</span>
+                    <h2 id="totalCustomers">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Total accounts</span>
+                    <h2 id="totalAccounts">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Active accounts</span>
+                    <h2 id="activeAccounts">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Inactive accounts</span>
+                    <h2 id="inactiveAccounts">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Successful operations</span>
+                    <h2 id="successfulOperations">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Failed attempts</span>
+                    <h2 id="failedAttempts">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Recorded success ratio</span>
+                    <h2 id="successRate">—</h2>
+                </article>
+
+            </section>
+
+            <section id="accountManagement" class="panel">
+
+                <div class="panel-heading">
+
+                    <h2>Account management</h2>
+
+                    <button id="refreshButton"
+                            class="btn btn-outline">
+                        Refresh data
+                    </button>
+
+                    <button id="createAccountButton"
+                            class="btn btn-primary">
+                        + Create account
+                    </button>
+
+                </div>
+
+                <div class="admin-toolbar">
+
+                    <input id="accountSearch"
+                           class="form-control"
+                           type="search"
+                           aria-label="Search accounts"
+                           placeholder="Search name, account number or ID">
+
+                    <select id="statusFilter"
+                            class="form-control"
+                            aria-label="Filter account status">
+
+                        <option value="">All statuses</option>
+                        <option value="ACTIVE">Active</option>
+                        <option value="INACTIVE">Inactive</option>
+
+                    </select>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Account number</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="accountsBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="accountsEmpty" class="empty-state">
+                    Loading accounts...
+                </p>
+
+            </section>
+
+            <div class="admin-charts" id="analytics">
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Transaction volume</h2>
+                    </div>
+
+                    <div id="volumeChart"></div>
+
+                </section>
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Transaction amounts</h2>
+                    </div>
+
+                    <div id="amountChart"></div>
+
+                </section>
+
+            </div>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Transaction summary</h2>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Operations</th>
+                                <th>Total amount</th>
+                                <th>Average</th>
+                                <th>Minimum</th>
+                                <th>Maximum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="summaryBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="panel" id="dailyReports">
+
+                <div class="panel-heading">
+                    <h2>Daily transaction reports</h2>
+                </div>
+
+                <form id="dailyForm" class="date-range">
+
+                    <div class="form-group">
+
+                        <label for="startDate">
+                            Start date
+                        </label>
+
+                        <input id="startDate"
+                               type="date"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="endDate">
+                            End date
+                        </label>
+
+                        <input id="endDate"
+                               type="date"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Generate report
+                    </button>
+
+                </form>
+
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Transaction type</th>
+                                <th>Operations</th>
+                                <th>Total amount</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="dailyBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="dailyEmpty" class="empty-state">
+                    Select a date range.
+                </p>
+
+            </section>
+
+            <section class="panel" id="failedReports">
+
+                <div class="panel-heading">
+                    <h2>Failed transaction monitoring</h2>
+                </div>
+
+                <div id="failedChart"></div>
+
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Transaction type</th>
+                                <th>Failed attempts</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="failedBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Administrator account creation -->
+
+<dialog id="createAccountModal" class="modal">
+
+    <h2>Create customer account</h2>
+
+    <div id="createMessage"
+         class="alert hidden"
+         role="alert"></div>
+
+    <form id="createAccountForm">
+
+        <div class="form-group">
+
+            <label for="customerName">Full name</label>
+
+            <input id="customerName"
+                   class="form-control"
+                   maxlength="100"
+                   required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="customerEmail">Email</label>
+
+            <input id="customerEmail"
+                   type="email"
+                   class="form-control"
+                   maxlength="150"
+                   required>
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="newAccountNumber">
+                Account number
+            </label>
+
+            <input id="newAccountNumber"
+                   class="form-control"
+                   inputmode="numeric"
+                   pattern="[0-9]{10,16}"
+                   maxlength="16"
+                   required>
+
+        </div>
+
+        <p class="form-hint">
+            This creates a customer record and bank
+            account, not login credentials.
+        </p>
+
+        <div class="modal-actions">
+
+            <button id="cancelCreate"
+                    type="button"
+                    class="btn btn-outline">
+                Cancel
+            </button>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Create account
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- Individual account report -->
+
+<dialog id="reportModal" class="modal">
+
+    <h2>Account financial report</h2>
+
+    <div id="accountReportContent"></div>
+
+    <button id="closeReport"
+            class="btn btn-outline btn-block">
+        Close report
+    </button>
+
+</dialog>
+
+</body>
+</html>

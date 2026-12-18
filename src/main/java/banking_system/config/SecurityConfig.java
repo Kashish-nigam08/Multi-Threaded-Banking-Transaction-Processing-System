@@ -51,7 +51,21 @@ public class SecurityConfig {
                         )
                 )
 
-                .authorizeHttpRequests(auth -> auth
+              .authorizeHttpRequests(auth -> auth
+
+        // Public frontend resources
+        .requestMatchers(
+                HttpMethod.GET,
+                "/",
+                "/index.html",
+                "/login.html",
+                "/register.html",
+                "/dashboard.html",
+                "/admin.html",
+                "/css/**",
+                "/js/**",
+                "/favicon.ico"
+        ).permitAll()
 
         // Public authentication endpoints
         .requestMatchers(
@@ -66,9 +80,21 @@ public class SecurityConfig {
                 "/api/accounts/me"
         ).hasRole("CUSTOMER")
 
+        // Customer account listing
+        .requestMatchers(
+                HttpMethod.GET,
+                "/api/accounts/me"
+        ).hasRole("CUSTOMER")
+
         // Administrator account creation
         .requestMatchers(
                 HttpMethod.POST,
+                "/api/accounts"
+        ).hasRole("ADMIN")
+
+        // Administrator account listing
+        .requestMatchers(
+                HttpMethod.GET,
                 "/api/accounts"
         ).hasRole("ADMIN")
 
@@ -99,14 +125,18 @@ public class SecurityConfig {
         ).hasAnyRole("CUSTOMER", "ADMIN")
 
         // Administrator reporting
-        .requestMatchers("/api/reports/**")
-        .hasRole("ADMIN")
         .requestMatchers(
-        "/v3/api-docs",
-        "/v3/api-docs/**",
-        "/swagger-ui.html",
-        "/swagger-ui/**"
+                "/api/reports/**"
+        ).hasRole("ADMIN")
+
+        // Swagger documentation
+        .requestMatchers(
+                "/v3/api-docs",
+                "/v3/api-docs/**",
+                "/swagger-ui.html",
+                "/swagger-ui/**"
         ).permitAll()
+
         // Deny all unspecified endpoints
         .anyRequest().denyAll()
 )

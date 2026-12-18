@@ -18,6 +18,7 @@ The Banking Transaction Processing System uses MySQL with three isolated databas
 - transaction_requests
 - transaction_audit
 - failed_transactions
+- users
 
 ## Installation
 
@@ -25,8 +26,9 @@ The Banking Transaction Processing System uses MySQL with three isolated databas
 2. Execute `setup.sql` to create the database environments.
 3. Select each newly created, empty database.
 4. Execute `schema.sql` separately in each database.
-5. Execute `views/account_reconciliation_view.sql` in the required database.
-6. Configure the Spring Boot datasource credentials.
+5. Execute `migrations/V2__create_users_table.sql` in each database.
+6. Execute `views/account_reconciliation_view.sql` in the required database.
+7. Configure the Spring Boot datasource credentials.
 
 ## Performance Indexes
 
@@ -82,10 +84,10 @@ Start the Spring Boot application and open:
 | Category | Endpoints |
 |---|---:|
 | Authentication | 2 |
-| Account Management | 4 |
+| Account Management | 6 |
 | Banking Transactions | 4 |
 | Financial Reports | 5 |
-| Total | 15 |
+| Total | 17 |
 
 ### JWT Authentication in Swagger
 
@@ -101,11 +103,12 @@ Role-based authorization and account ownership restrictions apply to all protect
 
 | Test Category | Tests |
 |---|---:|
-| Core banking, concurrency, reporting and financial integrity | 29 |
+| Core banking, application startup, concurrency, reporting and financial integrity | 27 |
 | Authentication | 8 |
-| HTTP security integration | 13 |
+| HTTP security integration | 26 |
 | OpenAPI integration | 4 |
-| Total | 54 |
+| Request correlation | 2 |
+| Total | 67 |
 
 Run the complete test suite using:
 

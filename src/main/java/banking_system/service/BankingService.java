@@ -19,6 +19,8 @@ import banking_system.dto.TransactionHistoryResponse;
 import banking_system.dto.PaginatedTransactionResponse;
 import java.util.List;
 import java.util.Set;
+import banking_system.dto.AccountSummaryResponse;
+
 @Service
 public class BankingService {
 
@@ -290,7 +292,11 @@ public void updateAccountStatus(
     );
 }
 
+@Transactional(readOnly = true)
+public List<AccountSummaryResponse> getAllAccounts() {
 
+    return repository.findAllAccounts();
+}
 
 
 }

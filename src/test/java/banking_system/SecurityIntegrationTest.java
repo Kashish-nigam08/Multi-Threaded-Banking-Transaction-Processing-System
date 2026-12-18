@@ -558,4 +558,99 @@ void duplicateAdminAccountNumberReturns409()
                     .content(body)
     ).andExpect(status().isConflict());
 }
+@Test
+void customerCanListOwnAccounts() throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts/me")
+                    .header("Authorization", "Bearer " + tokenA)
+    )
+    .andExpect(status().isOk())
+    .andExpect(jsonPath("$.length()").value(1))
+    .andExpect(jsonPath("$[0].accountId").value(accountA))
+    .andExpect(jsonPath("$[0].customerName")
+            .value("Security Customer A"))
+    .andExpect(jsonPath("$[0].balance").value(0))
+    .andExpect(jsonPath("$[0].status").value("ACTIVE"))
+    .andExpect(jsonPath("$[0].accountNumber").isNotEmpty());
+}
+
+@Test
+void customerAccountListingMaintainsIsolation() throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts/me")
+                    .header("Authorization", "Bearer " + tokenA)
+    )
+    .andExpect(status().isOk())
+    .andExpect(jsonPath("$.length()").value(1))
+    .andExpect(jsonPath("$[0].accountId").value(accountA))
+    .andExpect(jsonPath(
+            "$[?(@.accountId == " + accountB + ")]"
+    ).isEmpty());
+
+    mockMvc.perform(
+            get("/api/accounts/me")
+                    .header("Authorization", "Bearer " + tokenB)
+    )
+    .andExpect(status().isOk())
+    .andExpect(jsonPath("$.length()").value(1))
+    .andExpect(jsonPath("$[0].accountId").value(accountB))
+    .andExpect(jsonPath(
+            "$[?(@.accountId == " + accountA + ")]"
+    ).isEmpty());
+}
+
+@Test
+void customerCannotListAllAccounts() throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts")
+                    .header("Authorization", "Bearer " + tokenA)
+    ).andExpect(status().isForbidden());
+}
+
+@Test
+void adminCanListAllAccounts() throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts")
+                    .header("Authorization", "Bearer " + adminToken)
+    )
+    .andExpect(status().isOk())
+    .andExpect(jsonPath("$").isArray())
+    .andExpect(jsonPath(
+            "$[?(@.accountId == " + accountA + ")]"
+    ).isNotEmpty())
+    .andExpect(jsonPath(
+            "$[?(@.accountId == " + accountB + ")]"
+    ).isNotEmpty());
+}
+
+@Test
+void adminCannotAccessCustomerOnlyListing() throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts/me")
+                    .header("Authorization", "Bearer " + adminToken)
+    ).andExpect(status().isForbidden());
+}
+
+@Test
+void unauthenticatedCustomerListingReturns401()
+        throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts/me")
+    ).andExpect(status().isUnauthorized());
+}
+
+@Test
+void unauthenticatedAdminListingReturns401()
+        throws Exception {
+
+    mockMvc.perform(
+            get("/api/accounts")
+    ).andExpect(status().isUnauthorized());
+}
 }

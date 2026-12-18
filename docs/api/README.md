@@ -1,5 +1,5 @@
 # REST API Reference
-The application exposes 15 core banking REST API operations.
+The application exposes 17 core banking REST API operations.
 The auxiliary development endpoint was removed during final security hardening.
 
 ## 1. Base URL
@@ -38,6 +38,8 @@ default configuration.
 |---|---|---|
 | POST | /api/accounts | ADMIN |
 | POST | /api/accounts/me | CUSTOMER |
+| GET | /api/accounts/me | CUSTOMER |
+| GET | /api/accounts | ADMIN |
 | GET | /api/accounts/{accountId}/balance | CUSTOMER / ADMIN |
 | PATCH | /api/accounts/{accountId}/status | ADMIN |
 
@@ -68,6 +70,8 @@ For transfers, customers must own the sender account.
 | GET | /api/reports/overview | ADMIN |
 
 ## 8. Example Requests
+
+Example credentials below are illustrative only; choose your own unique password.
 
 ### Register Customer
 
@@ -102,6 +106,12 @@ POST /api/accounts/me
   "accountNumber": "9000000010"
 }
 ```
+
+### List Accounts
+
+`GET /api/accounts/me` lists the authenticated customer’s accounts.
+`GET /api/accounts` lists accounts across the system for administrators.
+Both return account summaries with accountId, accountNumber, customerName, balance and status. Lists are currently unpaginated.
 
 ### Deposit
 

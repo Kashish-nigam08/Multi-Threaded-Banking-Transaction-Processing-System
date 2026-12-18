@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Dashboard | BankFlow</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <script src="/js/api.js" defer></script>
+    <script src="/js/dashboard.js" defer></script>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">B</span>
+            BankFlow
+        </a>
+
+        <nav class="sidebar-nav"
+             aria-label="Dashboard navigation">
+
+            <div class="sidebar-label">WORKSPACE</div>
+
+            <a href="#overview" class="active">
+                ▦ &nbsp; Overview
+            </a>
+
+            <a href="#accounts">
+                ▣ &nbsp; My accounts
+            </a>
+
+            <a href="#transactions">
+                ↔ &nbsp; Transactions
+            </a>
+
+            <a href="#history">
+                ≡ &nbsp; Transaction history
+            </a>
+
+            <div class="sidebar-label">SESSION</div>
+
+            <button id="logoutButton" type="button">
+                ↪ &nbsp; Sign out
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            BankFlow Banking System<br>
+            Educational demonstration
+        </div>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <h2>Customer Dashboard</h2>
+
+            <span class="profile-badge" id="profileName">
+                Customer
+            </span>
+
+        </header>
+
+        <div class="dashboard-content">
+
+            <section id="overview"
+                     class="dashboard-welcome">
+
+                <h1 id="welcomeMessage">Welcome back</h1>
+
+                <p>
+                    Manage your accounts and banking
+                    activities in one place.
+                </p>
+
+            </section>
+
+            <div id="dashboardMessage"
+                 class="alert hidden"
+                 role="alert"></div>
+
+            <section class="stats-grid">
+
+                <article class="stat-card highlight">
+                    <span>Total account balance</span>
+                    <h2 id="totalBalance">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Total accounts</span>
+                    <h2 id="totalAccounts">—</h2>
+                </article>
+
+                <article class="stat-card">
+                    <span>Active accounts</span>
+                    <h2 id="activeAccounts">—</h2>
+                </article>
+
+            </section>
+
+            <section class="panel" id="accounts">
+
+                <div class="panel-heading">
+
+                    <h2>My accounts</h2>
+
+                    <button
+                        id="openAccountButton"
+                        class="btn btn-primary">
+                        + Open bank account
+                    </button>
+
+                </div>
+
+                <div id="accountCards"
+                     class="accounts-grid">
+
+                    <p class="empty-state">
+                        Loading accounts...
+                    </p>
+
+                </div>
+
+            </section>
+
+            <section class="panel" id="transactions">
+
+                <div class="panel-heading">
+                    <h2>Quick transactions</h2>
+                </div>
+
+                <div class="form-group">
+
+                    <label for="accountSelect">
+                        Select bank account
+                    </label>
+
+                    <select id="accountSelect"
+                            class="form-control">
+                        <option value="">
+                            Select an account
+                        </option>
+                    </select>
+
+                </div>
+
+                <div class="action-grid">
+
+                    <button class="action-button"
+                            data-action="DEPOSIT"
+                            disabled>
+                        <span>↙</span>
+                        Deposit
+                    </button>
+
+                    <button class="action-button"
+                            data-action="WITHDRAWAL"
+                            disabled>
+                        <span>↗</span>
+                        Withdraw
+                    </button>
+
+                    <button class="action-button"
+                            data-action="TRANSFER"
+                            disabled>
+                        <span>↔</span>
+                        Transfer
+                    </button>
+
+                </div>
+
+                <p class="form-hint">
+                    All funds are simulated.
+                    No real money is processed.
+                </p>
+
+            </section>
+
+            <section class="panel" id="history">
+
+                <div class="panel-heading">
+
+                    <h2>Transaction history</h2>
+
+                    <select id="historyFilter"
+                            class="form-control"
+                            style="max-width: 190px">
+
+                        <option value="">All transactions</option>
+                        <option value="DEPOSIT">Deposits</option>
+                        <option value="WITHDRAWAL">Withdrawals</option>
+                        <option value="TRANSFER">Transfers</option>
+
+                    </select>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="data-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="historyEmpty" class="empty-state">
+                    Select an account to view transactions.
+                </p>
+
+                <div class="pagination">
+
+                    <button id="previousPage"
+                            class="btn btn-outline"
+                            disabled>
+                        Previous
+                    </button>
+
+                    <span id="pageInfo">Page 0 of 0</span>
+
+                    <button id="nextPage"
+                            class="btn btn-outline"
+                            disabled>
+                        Next
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- Account creation dialog -->
+
+<dialog id="accountModal" class="modal">
+
+    <h2>Open a bank account</h2>
+
+    <div id="accountMessage"
+         class="alert hidden"
+         role="alert"></div>
+
+    <form id="accountForm">
+
+        <div class="form-group">
+
+            <label for="accountNumber">
+                Account number
+            </label>
+
+            <input id="accountNumber"
+                   class="form-control"
+                   type="text"
+                   inputmode="numeric"
+                   pattern="[0-9]{10,16}"
+                   minlength="10"
+                   maxlength="16"
+                   placeholder="Enter 10–16 digits"
+                   required>
+
+            <small class="form-hint">
+                Choose a unique account number.
+                Initial balance will be ₹0.00.
+            </small>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="btn btn-outline"
+                    data-close="accountModal">
+                Cancel
+            </button>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Create account
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<!-- Transaction dialog -->
+
+<dialog id="transactionModal" class="modal">
+
+    <h2 id="transactionTitle">Transaction</h2>
+
+    <div id="transactionMessage"
+         class="alert hidden"
+         role="alert"></div>
+
+    <form id="transactionForm">
+
+        <div class="form-group">
+
+            <label for="sourceAccount">
+                Selected account
+            </label>
+
+            <input id="sourceAccount"
+                   class="form-control"
+                   readonly>
+
+        </div>
+
+        <div id="receiverGroup"
+             class="form-group hidden">
+
+            <label for="receiverAccount">
+                Receiver account ID
+            </label>
+
+            <input id="receiverAccount"
+                   class="form-control"
+                   type="number"
+                   min="1"
+                   step="1"
+                   placeholder="Enter receiver account ID">
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="transactionAmount">
+                Amount (₹)
+            </label>
+
+            <input id="transactionAmount"
+                   class="form-control"
+                   type="number"
+                   min="0.01"
+                   max="9999999999999.99"
+                   step="0.01"
+                   placeholder="0.00"
+                   required>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="btn btn-outline"
+                    data-close="transactionModal">
+                Cancel
+            </button>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Confirm transaction
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+</body>
+</html>

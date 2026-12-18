@@ -1,6 +1,6 @@
-# Banking Transaction Processing System
+# BankFlow — Multi-Threaded Banking Transaction Processing System
 
-A concurrent, secure and transaction-safe banking backend built using Java, Spring Boot and MySQL.
+A full-stack banking demonstration built using Java, Spring Boot, MySQL, HTML, CSS and JavaScript, with concurrent and transaction-safe financial processing.
 
 The system demonstrates reliable financial transaction processing, concurrency control, idempotency, financial reconciliation, JWT authentication, role-based authorization and containerized deployment.
 
@@ -8,8 +8,8 @@ The system demonstrates reliable financial transaction processing, concurrency c
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Backend-brightgreen)
 ![MySQL](https://img.shields.io/badge/MySQL-Database-blue)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
-![Tests](https://img.shields.io/badge/Tests-60%20Passed-brightgreen)
-![API](https://img.shields.io/badge/API-15%20Operations-purple)
+![Tests](https://img.shields.io/badge/Tests-67%20Passed-brightgreen)
+![API](https://img.shields.io/badge/API-17%20Operations-purple)
 
 ## Project Highlights
 
@@ -19,8 +19,8 @@ The system demonstrates reliable financial transaction processing, concurrency c
 | Peak measured throughput | 643.91 transactions/sec |
 | Maximum benchmark concurrency | 20 workers |
 | Throughput improvement | 5.49x |
-| Automated regression tests | 60 passed |
-| Documented API operations | 15 |
+| Automated regression tests | 67 passed |
+| Core API operations | 17 |
 | Core database tables | 7 |
 | Benchmark financial consistency | All checks passed |
 
@@ -39,6 +39,7 @@ The system demonstrates reliable financial transaction processing, concurrency c
 
 ### Account Management
 
+- Customer account listing and administrator-wide account listing
 - Customer registration
 - Bank account creation
 - Account balance enquiry
@@ -84,6 +85,14 @@ The system demonstrates reliable financial transaction processing, concurrency c
 - Banking system overview
 - Balance and ledger reconciliation
 
+### BankFlow Web Interface
+
+- Public landing page, registration and login.
+- Customer dashboard for personal accounts, balances, deposits, withdrawals, transfers and paginated transaction history.
+- Administrator dashboard for banking overview, account search, account creation, status management and financial reports.
+- Same-origin REST API integration using JWT bearer authentication.
+- Responsive HTML, CSS and vanilla JavaScript; no separate frontend build required.
+
 ### Deployment
 
 - Docker and Docker Compose
@@ -98,6 +107,7 @@ The system demonstrates reliable financial transaction processing, concurrency c
 |---|---|
 | Programming Language | Java 25 |
 | Backend Framework | Spring Boot |
+| Frontend | HTML5, CSS3, JavaScript |
 | Database | MySQL |
 | Database Access | Spring JdbcTemplate |
 | Security | Spring Security |
@@ -113,7 +123,7 @@ The system demonstrates reliable financial transaction processing, concurrency c
 
 ```mermaid
 flowchart TD
-    A[REST Client / Swagger UI]
+    A[BankFlow Web UI / REST Client / Swagger UI]
     B[Spring Security and JWT]
     C[REST Controllers]
     D[Business and Authorization Services]
@@ -346,6 +356,12 @@ encountered SSL connectivity errors.
 After modifying application source code, rebuild the JAR
 and Docker image before recreating the application container.
 
+## Web Interface Usage
+
+After starting the application, open `http://localhost:8080/` in a browser. Register a customer, sign in, create a personal account and perform simulated banking operations. Transfers use the receiver account ID. Administrators sign in using an account provisioned through the documented environment configuration; public registration creates customers, not administrators.
+
+The frontend is served by Spring Boot from `src/main/resources/static/`. The HTML pages are publicly accessible shells; protected data and operations require server-side authentication and authorization. JWTs are stored in browser session storage and removed on logout.
+
 ## 9. REST API Documentation
 
 Swagger UI:
@@ -356,9 +372,7 @@ OpenAPI specification:
 
 http://localhost:8080/v3/api-docs
 
-The OpenAPI specification exposes 16 operations,
-including 15 core banking operations and one auxiliary
-hello endpoint.
+The application defines 17 core banking API operations across authentication, account management, transactions and financial reporting.
 
 ### Authentication
 
@@ -373,6 +387,8 @@ hello endpoint.
 |---|---|
 | POST | /api/accounts |
 | POST | /api/accounts/me |
+| GET | /api/accounts/me |
+| GET | /api/accounts |
 | GET | /api/accounts/{accountId}/balance |
 | PATCH | /api/accounts/{accountId}/status |
 
@@ -395,13 +411,6 @@ hello endpoint.
 | GET | /api/reports/failed |
 | GET | /api/reports/overview |
 
-### Auxiliary Endpoint
-
-- /api/hello
-
-See the live OpenAPI specification for its HTTP method
-and configured security policy.
-
 For request examples and access requirements, see
 [REST API Reference](docs/api/README.md).
 
@@ -413,14 +422,14 @@ The application supports two user roles:
 
 - Register and authenticate.
 - Create personal bank accounts.
-- View personal account balances.
+- List personal accounts and view their balances.
 - Perform authorized financial transactions.
 - View personal transaction history.
 
 ### ADMIN
 
 - Create customer accounts.
-- Access accounts across the system.
+- List and access accounts across the system.
 - Manage account status.
 - Access financial reporting APIs.
 - Perform authorized banking operations.
@@ -488,15 +497,26 @@ See [Performance Documentation](docs/performance/README.md).
 
 ## 12. Automated Testing
 
-The Day 12 regression suite completed successfully
-with 54 passing automated tests.
+The final Day 17 regression suite completed with 67 passing automated tests across eight test classes.
 
 | Metric | Result |
 |---|---|
-| Total tests | 60 |
-| Passed | 60 |
+| Total tests | 67 |
+| Passed | 67 |
 | Failures | 0 |
 | Errors | 0 |
+| Skipped | 0 |
+
+| Test class | Passed |
+|---|---:|
+| AuthenticationTest | 8 |
+| BankingConcurrencyTest | 14 |
+| BankingSystemApplicationTests | 1 |
+| FinancialIntegrityTest | 5 |
+| OpenApiIntegrationTest | 4 |
+| ReportServiceTest | 7 |
+| RequestCorrelationFilterTest | 2 |
+| SecurityIntegrationTest | 26 |
 
 Test coverage includes:
 
@@ -545,6 +565,14 @@ banking-system/
 |   |   |   |-- security/
 |   |   |   `-- service/
 |   |   `-- resources/
+|   |       `-- static/
+|   |           |-- index.html
+|   |           |-- login.html
+|   |           |-- register.html
+|   |           |-- dashboard.html
+|   |           |-- admin.html
+|   |           |-- css/
+|   |           `-- js/
 |   `-- test/
 |-- database/
 |   |-- migrations/
@@ -586,6 +614,10 @@ and local development, not real-world banking.
 - No production-grade rate limiting.
 - No distributed deployment or high-availability setup.
 - No production HTTPS configuration.
+- Browser session storage is accessible to same-origin JavaScript; XSS prevention is important.
+- Account listing is not paginated.
+- Pending transaction retry identifiers are not retained across page reloads.
+- Automated backend tests do not constitute comprehensive browser testing.
 - Benchmarking measures service-layer performance.
 - Docker image creation requires a locally packaged JAR.
 
@@ -631,7 +663,7 @@ for the investigation and documented limitations.
 - Event-driven transaction notifications
 - Centralized monitoring and observability
 - CI/CD automation
-- Customer-facing banking dashboard
+- Persistent client-side retry tracking and expanded browser automation
 - Automated database migration management
 - Production deployment hardening
 
@@ -647,6 +679,7 @@ for the investigation and documented limitations.
 | Database Documentation | [View](database/README.md) |
 | Performance Benchmarking | [View](docs/performance/README.md) |
 | Security Documentation | [View](docs/security/README.md) |
+| Financial Reconciliation | [View](docs/architecture/financial-reconciliation.md) |
 
 ## Author
 
@@ -654,6 +687,6 @@ for the investigation and documented limitations.
 
 B.Tech Computer Science
 
-Developed as a backend engineering project focused on
+Developed as a full-stack banking engineering project focused on
 transaction reliability, database consistency, concurrency,
 security and performance optimization.

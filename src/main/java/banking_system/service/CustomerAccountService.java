@@ -8,6 +8,8 @@ import banking_system.exception.DuplicateAccountException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import banking_system.dto.AccountSummaryResponse;
+import java.util.List;
 
 @Service
 public class CustomerAccountService {
@@ -43,5 +45,15 @@ public Long createAccount(CustomerAccountRequest request) {
 
         throw new DuplicateAccountException();
     }
+}
+@Transactional(readOnly = true)
+public List<AccountSummaryResponse> getMyAccounts() {
+
+    Long customerId =
+            accountAuthorizationService.requireCustomerId();
+
+    return accountRepository.findAccountsByCustomerId(
+            customerId
+    );
 }
 }

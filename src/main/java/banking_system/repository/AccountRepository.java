@@ -6,6 +6,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import banking_system.dto.TransactionHistoryResponse;
 import java.util.List;
+import banking_system.dto.AccountSummaryResponse;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 @Repository
 public class AccountRepository {
 
@@ -459,6 +462,70 @@ public boolean isAccountOwnedByCustomer(
     );
 
     return count != null && count > 0;
+}
+private AccountSummaryResponse mapAccount(
+        ResultSet rs,
+        int rowNum
+) throws SQLException {
+
+    var createdAt = rs.getTimestamp("created_at");
+
+    return new AccountSummaryResponse(
+            rs.getLong("account_id"),
+            rs.getString("account_number"),
+            rs.getString("full_name"),
+            rs.getBigDecimal("balance"),
+            rs.getString("status"),
+            createdAt == null
+                    ? null
+                    : createdAt.toLocalDateTime()
+    );
+}
+
+public List<AccountSummaryResponse> findAccountsByCustomerId(
+        Long customerId
+) {
+
+    String sql = """
+            SELECT a.account_id,
+                   a.account_number,
+                   c.full_name,
+                   a.balance,
+                   a.status,
+                   a.created_at
+            FROM accounts a
+            JOIN customers c
+                ON a.customer_id = c.customer_id
+            WHERE a.customer_id = ?
+            ORDER BY a.account_id DESC
+            """;
+
+    return jdbcTemplate.query(
+            sql,
+            this::mapAccount,
+            customerId
+    );
+}
+
+public List<AccountSummaryResponse> findAllAccounts() {
+
+    String sql = """
+            SELECT a.account_id,
+                   a.account_number,
+                   c.full_name,
+                   a.balance,
+                   a.status,
+                   a.created_at
+            FROM accounts a
+            JOIN customers c
+                ON a.customer_id = c.customer_id
+            ORDER BY a.account_id DESC
+            """;
+
+    return jdbcTemplate.query(
+            sql,
+            this::mapAccount
+    );
 }
 
 }

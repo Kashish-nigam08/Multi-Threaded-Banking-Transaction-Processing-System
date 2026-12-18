@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-The Banking Transaction Processing System is a layered backend application designed to handle secure, reliable and concurrent financial transactions.
+The Banking Transaction Processing System is a full-stack application with a layered backend designed to handle secure, reliable and concurrent financial transactions.
 
 The system supports account management, deposits, withdrawals, fund transfers, transaction history, financial reporting, authentication and authorization.
 
@@ -12,6 +12,7 @@ The system supports account management, deposits, withdrawals, fund transfers, t
 |---|---|
 | Programming Language | Java 25 |
 | Backend Framework | Spring Boot |
+| Frontend | HTML5, CSS3, JavaScript |
 | Database | MySQL |
 | Database Access | Spring JdbcTemplate |
 | Authentication | JWT |
@@ -26,7 +27,7 @@ The system supports account management, deposits, withdrawals, fund transfers, t
 
 ```mermaid
 flowchart TD
-    A[Swagger UI / Postman / REST Client]
+    A[BankFlow Browser UI / Swagger UI / REST Client]
     B[Spring Security and JWT Filter]
     C[REST Controllers]
     D[Account Authorization Service]
@@ -60,7 +61,7 @@ flowchart TD
 ## 4. Architecture Components
 
 ### Client Layer
-Provides access to REST APIs through Swagger UI, Postman and other HTTP clients.
+BankFlow provides landing, registration, login, customer and administrator pages served by Spring Boot. JavaScript calls same-origin REST APIs using JWT bearer authentication. Swagger UI, Postman and other HTTP clients also provide API access. Server-side authorization remains authoritative.
 
 ### Security Layer
 Validates JWT tokens and enforces role-based access control for administrators and customers.
@@ -95,7 +96,7 @@ Stores customers, accounts, financial transactions, transaction requests, audit 
 
 ```mermaid
 flowchart LR
-    A[Client / Swagger UI]
+    A[BankFlow Browser / Swagger UI]
 
     subgraph Docker[Docker Compose Environment]
         B[Spring Boot Application]

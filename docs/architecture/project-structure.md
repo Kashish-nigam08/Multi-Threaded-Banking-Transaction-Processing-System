@@ -32,6 +32,17 @@ banking-system/
 |   |       |-- application-benchmark.properties
 |   |       |-- application-docker.properties
 |   |       |-- static/
+|   |       |   |-- index.html
+|   |       |   |-- login.html
+|   |       |   |-- register.html
+|   |       |   |-- dashboard.html
+|   |       |   |-- admin.html
+|   |       |   |-- css/style.css
+|   |       |   `-- js/
+|   |       |       |-- api.js
+|   |       |       |-- auth.js
+|   |       |       |-- dashboard.js
+|   |       |       `-- admin.js
 |   |       `-- templates/
 |   |
 |   `-- test/
@@ -89,7 +100,7 @@ banking-system/
 | BankingService | Coordinates banking operations |
 | TransactionExecutionService | Executes atomic financial transactions |
 | FailedTransactionService | Independently records eligible failed operations |
-| CustomerAccountService | Creates accounts for authenticated customers |
+| CustomerAccountService | Creates and lists accounts for authenticated customers |
 | AuthService | User registration and authentication |
 | ReportService | Financial reporting and aggregation |
 
@@ -129,7 +140,7 @@ The project contains eight automated test classes.
 | RequestCorrelationFilterTest | Request correlation verification |
 | SecurityIntegrationTest | Authentication and authorization enforcement |
 
-The Day 12 regression suite successfully passed 54 tests.
+The latest regression suite passed 67 tests with zero failures, errors or skips.
 
 ## 8. Configuration Profiles
 

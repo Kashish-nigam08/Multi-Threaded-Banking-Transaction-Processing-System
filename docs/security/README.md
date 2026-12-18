@@ -26,6 +26,8 @@ Public registration creates CUSTOMER users only.
 |---|---|---|
 | Create own account | Allowed | Denied |
 | Administrative account creation | Denied | Allowed |
+| List own accounts | Allowed | Denied |
+| List all accounts | Denied | Allowed |
 | View balance | Own accounts | All accounts |
 | Deposit | Own accounts | All accounts |
 | Withdraw | Own accounts | All accounts |
@@ -34,7 +36,7 @@ Public registration creates CUSTOMER users only.
 | Account status management | Denied | Allowed |
 | System reports | Denied | Allowed |
 
-Unspecified endpoints are denied by default.
+BankFlow HTML pages and static CSS/JavaScript assets are public; protected API requests still require authentication and authorization. Unspecified endpoints are denied by default.
 
 ## 4. Account Ownership Protection
 
@@ -68,11 +70,13 @@ Administrator provisioning is disabled by default and excluded from test and ben
 
 ## 7. Automated Testing
 
-The project includes 50 automated tests:
+The latest regression run passed 67 automated tests with no failures, errors or skips.
 
-- 29 core banking, concurrency, reporting and financial integrity tests.
+- 27 core banking, application startup, reporting and financial integrity tests.
 - 8 authentication tests.
-- 13 HTTP security integration tests.
+- 26 HTTP security integration tests.
+- 4 OpenAPI integration tests.
+- 2 request correlation tests.
 
 Security testing covers password hashing, duplicate registration, invalid credentials, disabled users, JWT validation, role restrictions and unauthorized account access.
 
@@ -85,8 +89,8 @@ Security testing covers password hashing, duplicate registration, invalid creden
 - HTTPS deployment.
 - Additional security audit logging.
 - Service-level authorization enforcement.
-- Additional token expiration and tampering tests.
-- Administrator-side duplicate account error handling.
+- Browser security hardening and automated frontend testing.
+- JWTs are stored in sessionStorage by the frontend; scripts running in the same origin can access them. Logout clears the local session but does not revoke issued tokens.
 - Customer deposits simulate funding rather than integrating with an external payment provider.
 
 This application is an academic banking transaction processing system and is not intended for production financial use.
